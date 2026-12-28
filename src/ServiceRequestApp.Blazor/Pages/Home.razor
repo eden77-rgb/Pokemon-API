@@ -1,4 +1,5 @@
 ﻿@page "/"
+@implements IDisposable
 @using ServiceRequestApp.Blazor.Models
 @using ServiceRequestApp.Blazor.Services
 
@@ -8,7 +9,26 @@
 
 <PageTitle>Dynamic Pokédex</PageTitle>
 
+@if (showWelcome)
+{
+    <button class="welcome-screen @(isOpening ? "is-opening" : "")" @onclick="DismissWelcome" aria-label="Ouvrir le Pokédex">
+        <span class="opening-door opening-door-left" aria-hidden="true"></span>
+        <span class="opening-door opening-door-right" aria-hidden="true"></span>
+        <span class="device-crown" aria-hidden="true">
+            <span class="device-lens"></span>
+            <span class="device-lights"><i></i><i></i><i></i></span>
+        </span>
+        <svg class="device-profile" viewBox="0 0 1000 64" preserveAspectRatio="none" aria-hidden="true">
+            <path class="profile-shadow" d="M0 62 H275 L330 8 H670 L725 62 H1000" />
+            <path class="profile-highlight" d="M0 58 H273 L328 4 H672 L727 58 H1000" />
+        </svg>
+        <span class="welcome-ball" aria-hidden="true"></span>
+        <span class="welcome-prompt">Cliquez pour ouvrir le Pokédex</span>
+    </button>
+}
 
+@if (!showWelcome || isOpening)
+{
 <div class="container mt-4">
 
     <div class="text-center mb-5">
@@ -130,9 +150,38 @@
         transform: scale(1.1);
     }
 </style>
+}
 
 
 @code {
+
+    private static bool hasDismissedWelcome;
+    private bool showWelcome = !hasDismissedWelcome;
+    private bool isOpening;
+    private readonly CancellationTokenSource welcomeAnimationCancellation = new();
+
+    private async Task DismissWelcome()
+    {
+        if (isOpening) return;
+
+        isOpening = true;
+        hasDismissedWelcome = true;
+        try
+        {
+            await Task.Delay(720, welcomeAnimationCancellation.Token);
+            showWelcome = false;
+        }
+        catch (OperationCanceledException)
+        {
+            // Navigation away cancels the animation with the component.
+        }
+    }
+
+    public void Dispose()
+    {
+        welcomeAnimationCancellation.Cancel();
+        welcomeAnimationCancellation.Dispose();
+    }
 
     private List<Pokemon> allPokemons = new();
     private bool isLoading = true;
