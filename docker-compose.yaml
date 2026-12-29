@@ -1,18 +1,4 @@
 services:
-  pokemon-db:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    container_name: sqlserver_II
-    user: root
-    restart: always
-    environment:
-      - ACCEPT_EULA=Y
-      - MSSQL_SA_PASSWORD=${SA_PASSWORD}
-      - MSSQL_PID=Developer
-    ports:
-      - "1433:1433"
-    volumes:
-      - mssql_data:/var/opt/mssql
-
   pokemon-api:
     build: 
       context: .
@@ -20,11 +6,12 @@ services:
     container_name: pokemon-api
     ports:
       - "5000:8080"
-    depends_on:
-      - pokemon-db
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__DefaultConnection=${DB_CONNECTIONServer}
+      - ASPNETCORE_ENVIRONMENT=Production
+      - Database__Provider=Sqlite
+      - ConnectionStrings__DefaultConnection=Data Source=/app/data/pokemon.db
+    volumes:
+      - pokemon_sqlite_data:/app/data
     
   pokemon-app:
     build: 
@@ -37,4 +24,4 @@ services:
       - pokemon-api
 
 volumes:
-  mssql_data:
+  pokemon_sqlite_data:

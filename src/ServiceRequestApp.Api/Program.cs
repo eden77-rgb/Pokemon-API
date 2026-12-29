@@ -36,16 +36,32 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 builder.Services.AddEndpointsApiExplorer();
 
 
+var databaseProvider = builder.Configuration["Database:Provider"] ?? "SqlServer";
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection"),
-        sqlOptions => sqlOptions.EnableRetryOnFailure(
-            maxRetryCount: 5,
-            maxRetryDelay: TimeSpan.FromSeconds(10),
-            errorNumbersToAdd: null
-        )
-    )
-);
+{
+    if (databaseProvider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+    {
+        options.UseSqlite(
+            connectionString,
+            sqliteOptions => sqliteOptions.MigrationsAssembly("ServiceRequestApp.Infrastructure.Sqlite"));
+    }
+    else if (databaseProvider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase))
+    {
+        options.UseSqlServer(
+            connectionString,
+            sqlOptions => sqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 5,
+                maxRetryDelay: TimeSpan.FromSeconds(10),
+                errorNumbersToAdd: null));
+    }
+    else
+    {
+        throw new InvalidOperationException(
+            $"Database provider '{databaseProvider}' is not supported. Use 'SqlServer' or 'Sqlite'.");
+    }
+});
 
 
 builder.Services.AddScoped<IPokemonRepository, PokemonRepository>();
@@ -123,6 +139,7 @@ using (var scope = app.Services.CreateScope())
     catch (Exception ex)
     {
         Console.WriteLine($"--> Erreur lors de l'initialisation de la base : {ex.Message}");
+        throw;
     }
 }
 

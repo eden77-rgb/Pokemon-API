@@ -22,7 +22,7 @@ Le projet est structuré selon une **Clean Architecture** et entièrement **cont
 - 🟣 .NET 10
 - 🌐 ASP.NET Core Web API
 - 🧠 Clean Architecture
-- 🗄️ Microsoft SQL Server 2022
+- 🗄️ Microsoft SQL Server 2022 (optionnel) ou SQLite
 
 ### 🎨 Frontend
 - ⚡ Blazor
@@ -83,11 +83,19 @@ L'application communique avec les points de terminaison suivants :
 
 ---
 
+## 🗄️ Choix du provider de base de données
+
+Le provider se choisit avec `Database:Provider` (`SqlServer` ou `Sqlite`). SQL Server reste le provider par défaut pour préserver les lancements et configurations existants. Docker Compose sélectionne SQLite et conserve le fichier dans le volume `pokemon_sqlite_data`.
+
+Pour lancer l’API avec SQL Server en dehors de Compose, garder la chaîne `ConnectionStrings:DefaultConnection` SQL Server habituelle et définir `Database:Provider=SqlServer` (ou ne pas définir ce paramètre). Pour SQLite, utiliser par exemple `Database:Provider=Sqlite` et `ConnectionStrings:DefaultConnection=Data Source=./data/pokemon.db`.
+
+Les migrations SQL Server existantes restent dans Infrastructure. Les migrations SQLite sont isolées dans `ServiceRequestApp.Infrastructure.Sqlite`. Une base SQLite vide est créée au démarrage puis alimentée depuis `pokemons.csv`.
+
 ## 🐳 Containerisation
 Le projet est entièrement dockerisé :
 - 🧩 API .NET10
 - 🖥️ Frontend Blazor
-- 🗄️ Base de données Microsoft SQL Server 
+- 🗄️ SQLite dans un volume persistant (SQL Server reste disponible comme provider alternatif)
 
 Tout est orchestré via docker-compose pour un lancement rapide.
 
