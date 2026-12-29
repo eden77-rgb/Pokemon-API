@@ -26,9 +26,8 @@ public class PokemonService : IPokemonService
             var response = await _http.GetFromJsonAsync<List<Pokemon>>("api/pokemon", _jsonOptions);
             return response ?? new List<Pokemon>();
         }
-        catch (Exception ex)
+        catch
         {
-            Console.WriteLine($"Erreur lors de la récupération des pokémons : {ex.Message}");
             return new List<Pokemon>();
         }
     }
@@ -40,9 +39,8 @@ public class PokemonService : IPokemonService
         {
             return await _http.GetFromJsonAsync<Pokemon>($"api/pokemon/{id}", _jsonOptions);
         }
-        catch (Exception ex)
+        catch
         {
-            Console.WriteLine($"Erreur lors de la récupération du pokémon {id} : {ex.Message}");
             return null;
         }
     }

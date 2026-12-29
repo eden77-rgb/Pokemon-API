@@ -5,6 +5,7 @@ using ServiceRequestApp.Blazor.Services;
 
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
+builder.Logging.ClearProviders();
 
 
 builder.RootComponents.Add<App>("#app");
