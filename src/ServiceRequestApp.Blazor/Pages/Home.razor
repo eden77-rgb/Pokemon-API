@@ -11,7 +11,7 @@
 
 @if (showWelcome)
 {
-    <button class="welcome-screen @(isOpening ? "is-opening" : "")" @onclick="DismissWelcome" aria-label="Ouvrir le Pokédex">
+    <button class="welcome-screen @(isOpening ? "is-opening" : "")" @onclick="DismissWelcome" aria-label="Open the Pokédex">
         <span class="opening-door opening-door-left" aria-hidden="true"></span>
         <span class="opening-door opening-door-right" aria-hidden="true"></span>
         <span class="device-crown" aria-hidden="true">
@@ -23,7 +23,7 @@
             <path class="profile-highlight" d="M0 58 H273 L328 4 H672 L727 58 H1000" />
         </svg>
         <span class="welcome-ball" aria-hidden="true"></span>
-        <span class="welcome-prompt">Cliquez pour ouvrir le Pokédex</span>
+        <span class="welcome-prompt">Click to open the Pokédex</span>
     </button>
 }
 
@@ -71,7 +71,7 @@
                 </div>
 
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold text-uppercase text-muted">Région</label>
+                    <label class="form-label small fw-bold text-uppercase text-muted">Region</label>
                     <select @bind="selectedRegion" class="form-select bg-light">
                         <option value="">All Regions</option>
                         @foreach (var r in availableRegions) 
@@ -84,7 +84,7 @@
             </div>
 
             <div class="mt-3 text-end">
-                <span class="badge bg-dark">@FilteredPokemons.Count() Pokémon affichés</span>
+                <span class="badge bg-dark">@FilteredPokemons.Count() Pokémon shown</span>
             </div>
 
         </div>
