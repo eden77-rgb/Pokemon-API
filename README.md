@@ -1,138 +1,170 @@
-# 🔴 Pokemon API — Pokedex 1G (.NET + Blazor)
+<div align="center">
 
-Une application complète en **.NET 10** permettant de consulter un **Pokédex de la 1ère génération** avec des fonctionnalités de **recherche** et de **filtrage par type**.
+# 🔴 PokéManager
 
-Le projet est structuré selon une **Clean Architecture** et entièrement **containerisé avec Docker** (API, Frontend et base de données).
+### A first-generation Pokédex made to explore.
+
+Search by name, filter by type or region, and open a detailed Pokémon card.
+
+[🌐 Open the live Pokédex](https://pokemon-api-blazor.onrender.com/) · [⚡ Browse the API](https://pokemon-api-q06d.onrender.com/api/pokemon) · [💚 API health](https://pokemon-api-q06d.onrender.com/health)
+
+<br />
+
+<img src="docs/screenshots/welcome.png" alt="PokéManager welcome screen" width="820" />
+
+</div>
 
 ---
 
-## ✨ Fonctionnalités
+## ✨ What you can do
 
-- 🔍 **Recherche de Pokémon** (par nom)
-- 🧬 **Filtrage par type** (feu, eau, plante, etc.)
-- 📖 **Affichage type Pokédex** (liste + détails)
-- ⚡ **API REST** pour exposer les données
-- 🖥️ **Interface utilisateur en Blazor**
+- 🔎 **Find Pokémon by name** as you type.
+- 🧬 **Filter the collection** by primary or secondary type.
+- 🗺️ **Browse by region** with a separate region filter.
+- 📖 **Open a detail card** with image, types, region, generation, and evolution information.
+- 🔌 **Use the REST API** to list, fetch, create, update, or delete Pokémon.
 
----
+The Blazor interface currently focuses on browsing and filtering. Create, update, and delete are implemented in the API, but do not have frontend screens yet.
 
-## 🧰 Stack technique
+## 🖼️ Take a look
+
+<table>
+  <tr>
+    <td align="center"><strong>Pokédex</strong><br /><img src="docs/screenshots/pokedex.png" alt="Pokémon collection page" width="420" /></td>
+    <td align="center"><strong>Search by name</strong><br /><img src="docs/screenshots/search-name.png" alt="Pokédex filtered by name" width="420" /></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Filter by type</strong><br /><img src="docs/screenshots/search-type.png" alt="Pokédex filtered by type" width="420" /></td>
+    <td align="center"><strong>Pokémon details</strong><br /><img src="docs/screenshots/pokemon-detail.png" alt="Pokémon detail page" width="420" /></td>
+  </tr>
+</table>
+
+## 🧭 How it fits together
+
+```text
+Blazor WebAssembly
+       │ HTTP + JSON
+       ▼
+ASP.NET Core Minimal API
+       │ application service
+       ▼
+Repository + Entity Framework Core
+       │
+       ▼
+SQLite (Render / Docker Compose) or SQL Server
+```
+
+| Project | Responsibility |
+| --- | --- |
+| `ServiceRequestApp.Blazor` | Web UI, search, filters, and API client |
+| `ServiceRequestApp.Api` | HTTP endpoints, dependency setup, database startup, and CSV seeding |
+| `ServiceRequestApp.Application` | DTOs, service and repository contracts, validation |
+| `ServiceRequestApp.Service` | Pokémon application logic and entity-to-DTO mapping |
+| `ServiceRequestApp.Domain` | Pokémon entity and Pokémon type enum |
+| `ServiceRequestApp.Infrastructure` | EF Core context and SQL Server migrations |
+| `ServiceRequestApp.Infrastructure.Sqlite` | SQLite provider migrations |
+
+## 🚀 Live deployment
+
+| Service | URL |
+| --- | --- |
+| 🖥️ Blazor frontend | [pokemon-api-blazor.onrender.com](https://pokemon-api-blazor.onrender.com/) |
+| ⚡ API | [pokemon-api-q06d.onrender.com](https://pokemon-api-q06d.onrender.com/) |
+| 💚 Health check | [`/health`](https://pokemon-api-q06d.onrender.com/health) |
+| 📚 Pokémon collection | [`/api/pokemon`](https://pokemon-api-q06d.onrender.com/api/pokemon) |
+
+The production frontend gets its API address from `src/ServiceRequestApp.Blazor/wwwroot/appsettings.Production.json`. The API CORS settings include the deployed frontend origin.
+
+### 🗄️ Production database
+
+Render runs the API with SQLite. Configure these environment variables on the API service:
+
+```text
+Database__Provider=Sqlite
+ConnectionStrings__DefaultConnection=Data Source=/app/data/pokemon.db
+```
+
+Attach a Render persistent disk mounted at `/app/data` to keep database changes across restarts and redeployments. Without a persistent disk, the SQLite file stored in the container can be lost when the service restarts or is redeployed.
+
+## 🧪 Run locally
+
+### With Docker Compose
+
+Requirements: Docker Engine or Docker Desktop with Docker Compose.
+
+From the repository root:
+
+```bash
+docker compose up --build
+```
+
+| Service | Local address |
+| --- | --- |
+| 🖥️ Frontend | <http://localhost:8080> |
+| ⚡ API | <http://localhost:5000> |
+| 💚 Health check | <http://localhost:5000/health> |
+| 📚 Pokémon collection | <http://localhost:5000/api/pokemon> |
+
+Compose starts the API and frontend containers. The API uses SQLite at `/app/data/pokemon.db`, stored in the `pokemon_sqlite_data` Docker volume.
+
+Stop the containers and keep the data:
+
+```bash
+docker compose down
+```
+
+Remove the containers and the local database volume:
+
+```bash
+docker compose down --volumes
+```
+
+## 🔌 API routes
+
+| Method | Route | Description |
+| --- | --- | --- |
+| `GET` | `/health` | Returns the API health response |
+| `GET` | `/api/pokemon` | Returns all Pokémon |
+| `GET` | `/api/pokemon/{id}` | Returns one Pokémon, or `404` |
+| `POST` | `/api/pokemon` | Creates a Pokémon |
+| `PUT` | `/api/pokemon/{id}` | Updates a Pokémon |
+| `DELETE` | `/api/pokemon/{id}` | Deletes a Pokémon |
+
+Pokémon types are serialized as JSON strings. Create and update requests are validated in the application service.
+
+## 🧰 Stack
 
 ### ⚙️ Backend
-- 🟣 .NET 10
-- 🌐 ASP.NET Core Web API
-- 🧠 Clean Architecture
-- 🗄️ Microsoft SQL Server 2022 (optionnel) ou SQLite
+
+- 🟣 .NET 10 and C#
+- 🌐 ASP.NET Core Minimal APIs
+- 🧠 Layered architecture
+- 🗄️ Entity Framework Core 10
 
 ### 🎨 Frontend
-- ⚡ Blazor
 
-### 🐳 DevOps / Infra
+- ⚡ Blazor WebAssembly
+- 🎨 Bootstrap
+
+### 💾 Data
+
+- 🪶 SQLite for Render and Docker Compose
+- 🗄️ SQL Server as an alternative provider
+- 📄 CsvHelper for importing `pokemons.csv` into an empty database
+- 🔄 Separate EF Core migrations for SQLite and SQL Server
+
+### 🐳 DevOps / Infrastructure
+
 - 🐳 Docker
 - 📦 Docker Compose
+- 🌐 Nginx serves the published Blazor files in the frontend container
+- 🚀 Render hosts the production frontend and API
 
----
+## 👥 Authors
 
-## 🚀 Installation & Lancement
-
-### ✅ Prérequis
-- Docker installé
-- Un terminal à la racine du repo
-
-### ▶️ Lancer le projet
-Dans le terminal à la racine du projet :
-```bash
-docker-compose up --build
-```
-
-### 🌐 Accès aux services
-- API → `http://localhost:5000/api/pokemon`
-- Frontend (Blazor) → `http://localhost:8080/`
-- Microsoft SQL Server → exposé via Docker
-
----
-
-## 🗂️ Structure du projet
-```text
-Pokemon-API/
-│
-├── ServiceRequestApp.Api/            → Exposition des endpoints + controllers API
-├── ServiceRequestApp.Application/    → Cas d’usage & logique métier
-├── ServiceRequestApp.Domain/         → Entités principales & règles métier
-├── ServiceRequestApp.Infrastructure/ → Accès base de données
-├── ServiceRequestApp.Service/        → Services métier
-├── ServiceRequestApp.Blazor/         → Interface utilisateur
-│
-├── .env
-├── docker-compose.yml
-└── README.md
-```
-
----
-
-## 📑 Structure de l'API
-L'application communique avec les points de terminaison suivants :
-| Méthode       | Endpoint                   | Description                                                                    |
-|---------------|----------------------------|--------------------------------------------------------------------------------|
-| **GET**       | `/health`                  | Vérifie l'état interne du serveur                                              |
-| **GET**       | `/api/pokemon`             | Récupère tous les pokemons présents dans la DB                                 |
-| **GET**       | `/api/pokemon/{id:int}`    | Récupère un pokemon spécifique présent dans la DB                              |
-| **POST**      | `/api/pokemon`             | Créer un pokemon et l'ajoute dans la DB                                        |
-| **PUT**       | `/api/pokemon/{id:int}`    | Mise à jour d'un pokemon présent dans la DB en fonction de l'id                |
-| **DELETE**    | `/api/pokemon/{id:int}`    | Supprime définitivement un pokemon présent dans la DB en fonction de l'id      |
-
----
-
-## 🗄️ Choix du provider de base de données
-
-Le provider se choisit avec `Database:Provider` (`SqlServer` ou `Sqlite`). SQL Server reste le provider par défaut pour préserver les lancements et configurations existants. Docker Compose sélectionne SQLite et conserve le fichier dans le volume `pokemon_sqlite_data`.
-
-Pour lancer l’API avec SQL Server en dehors de Compose, garder la chaîne `ConnectionStrings:DefaultConnection` SQL Server habituelle et définir `Database:Provider=SqlServer` (ou ne pas définir ce paramètre). Pour SQLite, utiliser par exemple `Database:Provider=Sqlite` et `ConnectionStrings:DefaultConnection=Data Source=./data/pokemon.db`.
-
-Les migrations SQL Server existantes restent dans Infrastructure. Les migrations SQLite sont isolées dans `ServiceRequestApp.Infrastructure.Sqlite`. Une base SQLite vide est créée au démarrage puis alimentée depuis `pokemons.csv`.
-
-## 🐳 Containerisation
-Le projet est entièrement dockerisé :
-- 🧩 API .NET10
-- 🖥️ Frontend Blazor
-- 🗄️ SQLite dans un volume persistant (SQL Server reste disponible comme provider alternatif)
-
-Tout est orchestré via docker-compose pour un lancement rapide.
-
---- 
-
-## 📸 Screenshots
-
-### 🌍 Tous les Pokémon
-<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/00e188d1-04d7-4f9a-bf5c-ccd3af2fcb21" />
-
-### 🔍 Page détail d’un Pokémon
-<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/9244ad61-69c2-464f-b020-41f31959ef2f" />
-
-### 🧠 Recherche par nom
-<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/c169b64d-bf1e-4ac9-95e1-5420076bf3dc" />
-
-### 🧬 Recherche par type
-<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/f067a402-37d4-40b2-a5a7-13bd9b7a19e9" />
-
----
-
-## 👥 Auteurs
 - **Eden** • [eden77-rgb](https://github.com/eden77-rgb/)
 - **Enzo** • [enzzo95](https://github.com/enzzo95)
 
----
+## 📄 License
 
-## 📄 Licence
-MIT — voir `LICENSE`.
-
-
-
-
-
-
-
-
-
-
-
+MIT — see [`LICENSE`](LICENSE).
